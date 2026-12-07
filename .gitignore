@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.vercel/
+node_modules/
+결과_요약.csv
+결과_요약.json
+build/
+shots/
