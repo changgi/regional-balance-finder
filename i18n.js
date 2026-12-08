@@ -111,7 +111,7 @@
 "주민만족도 높은 순": "Satisfaction, high to low",
 "지역": "Region",
 "지역 선택 해제": "Clear region",
-"지역균형발전 사업검색": "Regional Balanced Development Project Finder",
+"지역균형발전 사업검색": "Regional Development",
 "지역균형발전 사업검색 2026-07-27 Claude 세션에서 만든 ‘사업카드 검색·필터 페이지’를 요구사항 7항목 그대로 다시 세우고, 남은 코드를 문서화한 재구축판입니다.": "A rebuild of the “project-card search and filter page” made in a 2026-07-27 Claude session: the seven requirements were taken as given and the remaining code was documented.",
 "지역균형발전_사업.csv": "Project CSV (지역균형발전_사업.csv)",
 "지역균형발전_사업.csv를 그대로 올리면 됩니다. 머리글이 같으면 열 순서가 달라도 읽고, BOM·CP949 인코딩도 처리합니다. 재정자립도는 지역, 재정자립도 두 열이면 충분합니다.": "<code>지역균형발전_사업.csv</code> can be uploaded as it is. As long as the headers match, column order can differ, and BOM or CP949 encoding is handled. For fiscal independence, the <code>지역, 재정자립도</code> columns are enough.",
