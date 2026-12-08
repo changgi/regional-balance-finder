@@ -1456,3 +1456,10 @@ html, body { overflow-x: clip; }
     animation: none !important;
   }
 }
+
+/* 섹션 머리의 인라인 링크도 44px 터치 영역(감사 ⑥) */
+.section__head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
