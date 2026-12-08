@@ -120,6 +120,7 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -152,6 +153,8 @@ button {
 .site-nav a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   padding: 0 12px;
   border-radius: 8px;
@@ -593,7 +596,7 @@ h3 {
 }
 
 .segmented button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border: 0;
   border-radius: 999px;
