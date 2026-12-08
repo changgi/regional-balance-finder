@@ -171,7 +171,7 @@
       col.setAttribute("aria-hidden", "true");
       var fill = document.createElement("span");
       fill.className = "rate-bar__fill";
-      fill.style.height = Math.max(6, (r.rate / max) * 100) + "%";
+      fill.style.setProperty("--fill", (Math.max(6, (r.rate / max) * 100) / 100).toFixed(4));
       col.appendChild(fill);
 
       var name = document.createElement("span");
