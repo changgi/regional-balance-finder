@@ -11,6 +11,13 @@
     환경: "env",
     복지: "care",
   };
+  var FIELD_EN = {
+    인프라: "Infrastructure",
+    교육: "Education",
+    안전: "Safety",
+    환경: "Environment",
+    복지: "Welfare",
+  };
   var PAGE_SIZE = 24;
 
   var state = {
@@ -38,6 +45,24 @@
   function fmt(n) {
     return nf.format(n);
   }
+
+  /* ?lang=en — English labels, units and currency are written where the numbers
+     are made, so the English page does not depend on a later text overlay. */
+  var EN = (function () {
+    try {
+      return (new URLSearchParams(location.search).get("lang") || "").toLowerCase() === "en";
+    } catch (e) { return false; }
+  })();
+  function L(ko, en) { return EN ? en : ko; }
+  function krw(v) {
+    var n = Number(v) || 0, x, u, d;
+    if (n >= 10000) { x = n / 10000; u = "tn"; }
+    else if (n >= 10) { x = n / 10; u = "bn"; }
+    else { x = n * 100; u = "m"; }
+    d = x >= 100 ? 0 : 1;
+    return "KRW " + x.toFixed(d).replace(/\.0$/, "") + u;
+  }
+  function budget(v) { return EN ? krw(v) : fmt(v) + "억원"; }
 
   function fieldClass(field) {
     return "pill pill--" + (FIELD_CLASS[field] || "region");
@@ -92,27 +117,32 @@
       : 0;
 
     var cells = [
-      { label: "사업", value: fmt(state.projects.length), unit: "건", note: "17개 시도 · 5개 분야" },
       {
-        label: "완료 사업",
+        label: L("사업", "Projects"),
+        value: fmt(state.projects.length),
+        unit: L("건", "projects"),
+        note: L("17개 시도 · 5개 분야", "17 provinces · 5 fields"),
+      },
+      {
+        label: L("완료 사업", "Completed"),
         value: fmt(done.length),
-        unit: "건",
+        unit: L("건", "projects"),
         note:
           state.projects.length
-            ? "완료율 " + ((done.length / state.projects.length) * 100).toFixed(1) + "%"
+            ? L("완료율 ", "Completion ") + ((done.length / state.projects.length) * 100).toFixed(1) + "%"
             : "—",
       },
       {
-        label: "총사업비 합계",
-        value: fmt(totalBudget),
-        unit: "억원",
-        note: "평균 " + fmt(avg) + "억원",
+        label: L("총사업비 합계", "Total budget"),
+        value: EN ? krw(totalBudget) : fmt(totalBudget),
+        unit: EN ? "" : "억원",
+        note: L("평균 " + fmt(avg) + "억원", krw(avg) + " average"),
       },
       {
-        label: "평균 재정자립도",
+        label: L("평균 재정자립도", "Average fiscal independence"),
         value: avgRate.toFixed(1),
         unit: "%",
-        note: "시도 단순평균(샘플)",
+        note: L("시도 단순평균(샘플)", "simple mean of provinces (sample)"),
       },
     ];
 
@@ -285,9 +315,14 @@
     el.count.textContent = "";
     var strong = document.createElement("b");
     strong.textContent = fmt(list.length);
-    el.count.append("결과 ", strong, "건");
+    if (EN) el.count.append(strong, " results");
+    else el.count.append("결과 ", strong, "건");
     el.meta.textContent =
-      list.length && "총사업비 합계 " + fmt(budget) + "억원 · 완료 " + fmt(done) + "건";
+      list.length &&
+        L(
+          "총사업비 합계 " + fmt(budget) + "억원 · 완료 " + fmt(done) + "건",
+          "Total budget " + krw(budget) + " · " + fmt(done) + " completed"
+        );
 
     el.tags.textContent = "";
     if (state.region) {
@@ -343,7 +378,7 @@
     var remaining = list.length - shown.length;
     el.moreWrap.hidden = remaining <= 0;
     if (remaining > 0) {
-      el.more.textContent = "더 보기 (" + fmt(remaining) + "건 남음)";
+      el.more.textContent = L("더 보기 (" + fmt(remaining) + "건 남음)", "Show more (" + fmt(remaining) + " left)");
     }
   }
 
@@ -392,12 +427,12 @@
     var metrics = document.createElement("div");
     metrics.className = "card__metrics";
     metrics.append(
-      metric("총사업비", fmt(p.budget), "억원", true),
-      metric("착수연도", String(p.year), "", false),
+      metric(L("총사업비", "Budget"), EN ? krw(p.budget) : fmt(p.budget), EN ? "" : "억원", true),
+      metric(L("착수연도", "Start year"), String(p.year), "", false),
       metric(
-        "주민만족도",
+        L("주민만족도", "Satisfaction"),
         p.satisfaction === null ? "—" : p.satisfaction.toFixed(1),
-        p.satisfaction === null ? "" : "점",
+        p.satisfaction === null ? "" : L("점", "pts"),
         false
       )
     );
@@ -435,17 +470,26 @@
     current = p;
     el.detailId.textContent = p.id;
     el.detailTitle.textContent = p.name;
+    var na = L("미기재", "not recorded");
     var rows = [
-      ["지역", p.region],
-      ["사업분야", p.field],
-      ["총사업비", fmt(p.budget) + "억원"],
-      ["착수연도", p.year + "년"],
-      ["완료여부", p.status],
-      ["고용효과", p.jobs === null ? "미기재" : fmt(p.jobs) + "명"],
-      ["주민만족도", p.satisfaction === null ? "미기재" : p.satisfaction.toFixed(1) + "점"],
+      [L("지역", "Region"), p.region],
+      [L("사업분야", "Field"), p.field],
+      [L("총사업비", "Total budget"), budget(p.budget)],
+      [L("착수연도", "Start year"), L(p.year + "년", String(p.year))],
+      [L("완료여부", "Status"), p.status],
+      [L("고용효과", "Jobs created"), p.jobs === null ? na : L(fmt(p.jobs) + "명", fmt(p.jobs) + " jobs")],
       [
-        "집행 밀도",
-        p.budget && p.jobs ? (p.budget / Math.max(p.jobs, 1)).toFixed(2) + "억원/명" : "—",
+        L("주민만족도", "Resident satisfaction"),
+        p.satisfaction === null ? na : p.satisfaction.toFixed(1) + L("점", " pts"),
+      ],
+      [
+        L("집행 밀도", "Cost per job"),
+        p.budget && p.jobs
+          ? L(
+              (p.budget / Math.max(p.jobs, 1)).toFixed(2) + "억원/명",
+              krw(p.budget / Math.max(p.jobs, 1)) + " per job"
+            )
+          : "—",
       ],
     ];
     el.detailDl.textContent = "";
@@ -543,7 +587,7 @@
       "text-anchor": "middle",
       transform: "rotate(-90 14 " + H / 2 + ")",
     });
-    yAxis.textContent = "총사업비(억원)";
+    yAxis.textContent = L("총사업비(억원)", "Total budget (KRW 100m)");
     svg.appendChild(yAxis);
 
     var colors = {
@@ -573,7 +617,7 @@
           "fill-opacity": "0.55",
         });
         var title = document.createElementNS(NS, "title");
-        title.textContent = p.name + " · " + p.region + " · " + fmt(p.budget) + "억원";
+        title.textContent = p.name + " · " + p.region + " · " + budget(p.budget);
         circle.appendChild(title);
         g.appendChild(circle);
         g.addEventListener("click", function () {
@@ -594,7 +638,7 @@
       var n = state.projects.filter(function (p) {
         return p.field === f;
       }).length;
-      t.textContent = f + " " + fmt(n) + "건";
+      t.textContent = EN ? FIELD_EN[f] + " " + fmt(n) : f + " " + fmt(n) + "건";
       item.append(sw, t);
       el.scatterLegend.appendChild(item);
     });
@@ -606,12 +650,21 @@
   }
 
   /* ── 정책 소식 ───────────────────────────────────────── */
+  /* ?lang=en — the source publishes in Korean, so the English page reads a
+     translated snapshot of the same 10 items (assets/news-en.json). */
+  function isEnPage() {
+    try {
+      if (new URLSearchParams(location.search).get("lang") === "en") return true;
+    } catch (e) { /* noop */ }
+    return (document.documentElement.getAttribute("lang") || "").slice(0, 2) === "en";
+  }
+
   function renderNews(items, sourceLabel, stateLabel) {
     el.newsList.textContent = "";
     if (!items.length) {
       var p = document.createElement("p");
       p.className = "news__item";
-      p.textContent = "소식을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.";
+      p.textContent = isEnPage() ? "Could not load the news. Please try again in a moment." : "소식을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.";
       el.newsList.appendChild(p);
       return;
     }
@@ -627,7 +680,7 @@
       var date = document.createElement("span");
       date.textContent = (it.date || "").replace(/-/g, ".");
       var src = document.createElement("span");
-      src.textContent = "정책브리핑";
+      src.textContent = isEnPage() ? "Korea Policy Briefing" : "정책브리핑";
       meta.append(date, src);
 
       var title = document.createElement("span");
@@ -646,6 +699,10 @@
   }
 
   function loadNews() {
+    if (isEnPage()) {
+      loadNewsEn();
+      return;
+    }
     // 기본은 정적 스냅샷이다. 서버리스 함수까지 배포한 환경에서만 ?live=1 로 실시간 수집을 켠다.
     // (Vercel prebuilt 정적 배포에는 api/ 함수가 포함되지 않는다 — README 3절 참고)
     var canUseFunction = /[?&]live=1/.test(location.search);
@@ -664,6 +721,29 @@
         renderNews(items, "출처: 대한민국 정책브리핑 정책뉴스 · 서버리스 수집", "실시간 수집");
       })
       .catch(loadNewsFallback);
+  }
+
+  function loadNewsEn() {
+    fetch("assets/news-en.json")
+      .then(function (res) {
+        if (!res.ok) throw new Error("en news missing");
+        return res.json();
+      })
+      .then(function (items) {
+        if (!items || !items.length) throw new Error("empty");
+        renderNews(items, "Source: Korea Policy Briefing policy news · English snapshot", "English snapshot");
+        fetch("assets/news-meta.json")
+          .then(function (r) { return r.json(); })
+          .then(function (meta) {
+            if (!meta || !meta.collectedAt) return;
+            var t = meta.collectedAt.replace("T", " ").slice(0, 16);
+            if (el.newsState) el.newsState.textContent = "English snapshot · collected " + t;
+          })
+          .catch(function () {});
+      })
+      .catch(function () {
+        renderNews([], "", "");
+      });
   }
 
   function loadNewsFallback() {
